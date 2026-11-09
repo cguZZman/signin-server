@@ -92,7 +92,7 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 		(counts) => ({ counts, error: '' }),
 		(e: unknown) => ({ counts: [] as DriveCount[], error: e instanceof Error ? e.message : String(e) }),
 	);
-	const [active, funnel, refreshes, byProvider, failures, signinProblems, versions, countries, reports, limits] = await Promise.all([
+	const [active, funnel, refreshes, byProvider, failures, signinProblems, versions, countries, limits] = await Promise.all([
 		query(
 			`SELECT ${DAY} AS day, blob6 AS source, blob2 AS provider, blob3 AS app, ${COUNT} AS n FROM signin_usage
 			 WHERE ${since} AND blob1 = 'active_account' GROUP BY day, source, provider, app`,
@@ -125,9 +125,6 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 		query(
 			`SELECT blob7 AS country, ${COUNT} AS n FROM signin_usage
 			 WHERE ${range} AND blob8 = 'kodi' AND blob7 != '' GROUP BY country ORDER BY n DESC LIMIT 300`,
-		),
-		query(
-			`SELECT ${DAY} AS day, ${COUNT} AS n FROM signin_usage WHERE ${range} AND blob1 = 'error_report' GROUP BY day ORDER BY day DESC`,
 		),
 		query(`SELECT blob5 AS name, ${COUNT} AS n FROM signin_usage WHERE ${range} AND blob1 = 'rate_limited' GROUP BY name ORDER BY n DESC`),
 	]);
@@ -205,12 +202,6 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 			description: 'Requests from Kodi, by the country Cloudflare reports. The old server sends no countries.',
 			columns: ['Country', 'Requests'],
 			rows: countries.map((r) => [countryName(String(r.country)), n(r)]),
-		},
-		{
-			title: 'Ignored error reports (old server)',
-			description: 'Older add-ons post error reports that are not accepted. Many in a day usually means one installation stuck in a loop.',
-			columns: ['Day', 'Reports'],
-			rows: reports.map((r) => [text(r.day), n(r)]),
 		},
 		{
 			title: 'Rate limits hit',

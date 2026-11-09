@@ -227,7 +227,7 @@ describe('day filter', () => {
 		const report = await loadReport(async (sql) => (sqls.push(sql), []), 7, NOW, '2026-10-12');
 		expect(report.day).toBe('2026-10-12');
 		const tables = tableQueries(sqls);
-		expect(tables).toHaveLength(7);
+		expect(tables).toHaveLength(6);
 		expect(tables.every((q) => q.includes("timestamp >= toDateTime('2026-10-12 00:00:00') AND timestamp < toDateTime('2026-10-13 00:00:00')"))).toBe(true);
 		expect(sqls.filter((q) => q.includes("toDateTime('2026-10-08 00:00:00')"))).toHaveLength(3);
 	});
