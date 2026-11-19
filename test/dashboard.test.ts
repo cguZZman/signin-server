@@ -111,7 +111,10 @@ describe('/usage', () => {
 	});
 
 	it('shows the report to the signed-in user', async () => {
+		// The canned rows are for the days around NOW.
+		vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
 		const response = await server.get('/usage?days=30', await asUser());
+		vi.useRealTimers();
 		expect(response.status).toBe(200);
 		expect(response.headers.get('Cache-Control')).toBe('no-store');
 		expect(response.headers.get('X-Robots-Tag')).toBe('noindex');
