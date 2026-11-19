@@ -39,6 +39,11 @@
 		"PROVIDER_DROPBOX_CLIENT_ID": "3uewl96ns5fm02r",
 		"PROVIDER_DROPBOX_URL_AUTHORIZE": "https://www.dropbox.com/oauth2/authorize",
 		"PROVIDER_DROPBOX_URL_TOKEN": "https://api.dropboxapi.com/oauth2/token",
+		// pCloud's app is pending review: its client ID goes here once approved. The token URL is for US accounts; the
+		// callback names the account's host (api or eapi.pcloud.com), and the code is exchanged there (oauth.ts).
+		"PROVIDER_PCLOUD_CLIENT_ID": "",
+		"PROVIDER_PCLOUD_URL_AUTHORIZE": "https://my.pcloud.com/oauth2/authorize",
+		"PROVIDER_PCLOUD_URL_TOKEN": "https://api.pcloud.com/oauth2_token",
 		"ANALYTICS_ACCOUNT_ID": "08afddbf5c435f33adc96db103108e10",
 		// The Access application protecting /usage (see SETUP.md). Empty: the page answers 404.
 		"ACCESS_TEAM_DOMAIN": "purple-water-4c9b.cloudflareaccess.com",
@@ -49,6 +54,7 @@
 		"FUNDING_GOAL": "840",
 		"FUNDING_RAISED": "17"
 	}
-	// Secrets (wrangler secret put): PROVIDER_GOOGLEDRIVE_CLIENT_SECRET, PROVIDER_ONEDRIVE_CLIENT_SECRET, and for tokens
+	// Secrets (wrangler secret put): PROVIDER_GOOGLEDRIVE_CLIENT_SECRET, PROVIDER_ONEDRIVE_CLIENT_SECRET,
+	// PROVIDER_DROPBOX_CLIENT_SECRET, PROVIDER_PCLOUD_CLIENT_SECRET, and for tokens
 	// issued by the previous apps: PROVIDER_<NAME>_LEGACY_CLIENT_ID and PROVIDER_<NAME>_LEGACY_CLIENT_SECRET.
 }

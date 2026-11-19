@@ -42,7 +42,7 @@ describe('pages', () => {
 			expect(await (await server.get(path)).text()).toContain('<a href="https://example.org/donate" target="_blank" rel="noopener noreferrer">Support the project</a>');
 		}
 		const success = await (await server.get('/auth-success')).text();
-		expect(success).toContain('Google Drive, OneDrive and Dropbox add-ons');
+		expect(success).toContain('Google Drive, OneDrive, Dropbox and pCloud add-ons');
 		expect(success, 'the goal is explained only with a goal').not.toContain('security review');
 	});
 

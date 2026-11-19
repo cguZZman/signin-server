@@ -7,6 +7,14 @@ interface ProviderConfig {
 	// Users can sign in with their own OAuth app (e.g. a Google Cloud project of their own) instead of the service's:
 	// the format its client ID must have.
 	ownClientId?: RegExp;
+	// The provider keeps each account in one of several regions, each with its own API host: the callback names the
+	// account's host in this parameter, the code is exchanged at that host, and Kodi gets the host with the tokens.
+	// Only these hosts are used, so the client secret never goes anywhere else.
+	regions?: { param: string; hosts: string[]; tokenPath: string };
+	// Access tokens that don't expire: there is no refresh token and nothing to refresh.
+	noRefresh?: boolean;
+	// Errors come with HTTP 200 and a nonzero `result`, described in `error` (pCloud).
+	resultErrors?: boolean;
 }
 
 
@@ -33,6 +41,14 @@ const PROVIDERS: Record<string, ProviderConfig> = {
 			token_access_type: 'offline',
 		},
 	},
+	pcloud: {
+		// No scopes: the app's permissions (read only, all folders) are set when it is registered with pCloud.
+		authorize: {},
+		// US (api.pcloud.com) or Europe (eapi.pcloud.com): https://docs.pcloud.com/methods/oauth_2.0/authorize.html
+		regions: { param: 'hostname', hosts: ['api.pcloud.com', 'eapi.pcloud.com'], tokenPath: '/oauth2_token' },
+		noRefresh: true,
+		resultErrors: true,
+	},
 };
 
 export function isProvider(name: string | null): name is string {
@@ -45,6 +61,16 @@ type App = '' | 'LEGACY_';
 /** Whether the provider's users can sign in with their own OAuth app. */
 export function ownClientSupported(provider: string): boolean {
 	return Boolean(PROVIDERS[provider]?.ownClientId);
+}
+
+/** Whether the provider's tokens are refreshed (see /refresh). */
+export function refreshes(provider: string): boolean {
+	return !PROVIDERS[provider]?.noRefresh;
+}
+
+/** The name of the callback parameter that tells the account's region, if the provider has regions. */
+export function regionParam(provider: string): string | undefined {
+	return PROVIDERS[provider]?.regions?.param;
 }
 
 /** Whether the client ID and secret the user entered look like the provider's. */
@@ -97,11 +123,28 @@ export class TokenError extends Error {
 	}
 }
 
-/** The tokens for the code. With the user's own app, they also carry its client_id and client_secret for Kodi. */
-export async function exchangeCode(env: Env, provider: string, code: string, codeVerifier: string, ownClient?: OwnClient): Promise<Tokens> {
+/**
+ * The tokens for the code. With the user's own app, they also carry its client_id and client_secret for Kodi. For a
+ * provider with regions, `region` is the host the callback named; the tokens carry it as `hostname`.
+ */
+export async function exchangeCode(
+	env: Env,
+	provider: string,
+	code: string,
+	codeVerifier: string,
+	ownClient?: OwnClient,
+	region?: string | null,
+): Promise<Tokens> {
 	const params = { grant_type: 'authorization_code', code, code_verifier: codeVerifier, redirect_uri: callbackUrl(env) };
-	const tokens = await tokenRequest(env, provider, '', params, ownClient);
-	return ownClient ? { ...tokens, client_id: ownClient.id, client_secret: ownClient.secret } : tokens;
+	const regions = PROVIDERS[provider]?.regions;
+	const host = regions ? (regions.hosts.find((h) => h === region?.toLowerCase()) ?? regions.hosts[0]) : undefined;
+	if (regions && host !== region?.toLowerCase()) {
+		console.warn(`Sign-in callback without a known region: provider=${provider}; using ${host}`);
+	}
+	const url = regions && host ? `https://${host}${regions.tokenPath}` : undefined;
+	const tokens = await tokenRequest(env, provider, '', params, ownClient, url);
+	const withHost = host ? { ...tokens, hostname: host } : tokens;
+	return ownClient ? { ...withHost, client_id: ownClient.id, client_secret: ownClient.secret } : withHost;
 }
 
 /** Refreshes with the current app, and with the legacy app when the current one rejects the token. */
@@ -126,7 +169,14 @@ export async function refresh(env: Env, provider: string, refreshToken: string):
 	}
 }
 
-async function tokenRequest(env: Env, provider: string, app: App, params: Record<string, string>, ownClient?: OwnClient): Promise<Tokens> {
+async function tokenRequest(
+	env: Env,
+	provider: string,
+	app: App,
+	params: Record<string, string>,
+	ownClient?: OwnClient,
+	url?: string,
+): Promise<Tokens> {
 	const body = new URLSearchParams({ client_id: ownClient?.id ?? setting(env, provider, `${app}CLIENT_ID`) ?? '' });
 	const secret = ownClient?.secret ?? setting(env, provider, `${app}CLIENT_SECRET`);
 	if (secret) {
@@ -135,28 +185,40 @@ async function tokenRequest(env: Env, provider: string, app: App, params: Record
 	for (const [name, value] of Object.entries(params)) {
 		body.set(name, value);
 	}
-	const response = await fetch(setting(env, provider, 'URL_TOKEN') ?? '', {
+	const response = await fetch(url ?? setting(env, provider, 'URL_TOKEN') ?? '', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
 		body,
 	});
+	const resultErrors = PROVIDERS[provider]?.resultErrors;
+	let answer: Tokens | null = null;
 	if (response.ok) {
-		return (await response.json()) as Tokens;
+		answer = (await response.json()) as Tokens;
+		if (!resultErrors || answer.result === 0 || answer.result === undefined) {
+			return answer;
+		}
 	}
 	// Only the provider's error code and description: never the token or the raw response body.
-	let error: { error?: unknown; error_description?: unknown } = {};
-	try {
-		error = (await response.json()) as typeof error;
-	} catch {
-		// Not JSON.
+	let error: { error?: unknown; error_description?: unknown; result?: unknown } = answer ?? {};
+	if (!answer) {
+		try {
+			error = (await response.json()) as typeof error;
+		} catch {
+			// Not JSON.
+		}
 	}
-	const code = typeof error.error === 'string' ? error.error : undefined;
-	const description = typeof error.error_description === 'string' ? truncate(error.error_description) : undefined;
+	// pCloud: the code is the number in `result`, and `error` describes it.
+	const resultCode = resultErrors && typeof error.result === 'number' ? String(error.result) : undefined;
+	const code = resultCode ?? (typeof error.error === 'string' ? error.error : undefined);
+	const text = resultCode ? error.error : error.error_description;
+	const description = typeof text === 'string' ? truncate(text) : undefined;
+	// A refusal that came with HTTP 200 is reported as 400, so it is handled as the provider's refusal.
+	const status = response.ok ? 400 : response.status;
 	console.warn(
 		`Token request failed: provider=${provider} app=${ownClient ? 'own' : app ? 'legacy' : 'current'} grant_type=${params.grant_type} ` +
-			`status=${response.status} error=${code} description=${description}`,
+			`status=${status} error=${code} description=${description}`,
 	);
-	throw new TokenError(response.status, code, description, ownClient ? 'own' : app ? 'legacy' : 'current');
+	throw new TokenError(status, code, description, ownClient ? 'own' : app ? 'legacy' : 'current');
 }
 
 function truncate(text: string): string {

@@ -8,14 +8,14 @@ export const es: Messages = {
 	index: {
 		title: 'Ingresa tu código',
 		heading: 'Conecta Kodi con tu nube',
-		lead: 'Ingresa el código que aparece en tu TV. Después iniciarás sesión con Google, Microsoft o Dropbox.',
+		lead: 'Ingresa el código que aparece en tu TV. Después iniciarás sesión con Google, Microsoft, Dropbox o pCloud.',
 		notice: 'Ingresa solo un código que muestre tu propio dispositivo Kodi, nunca uno que alguien te haya enviado.',
 		codeLabel: 'Código de tu TV',
 		continue: 'Continuar',
 		aboutSummary: '¿Qué es esto?',
-		about: (source) => `Esta página conecta los complementos <strong>Google Drive</strong>, <strong>OneDrive</strong> y <strong>Dropbox</strong> de
+		about: (source) => `Esta página conecta los complementos <strong>Google Drive</strong>, <strong>OneDrive</strong>, <strong>Dropbox</strong> y <strong>pCloud</strong> de
 			<a href="https://kodi.tv/">Kodi</a>, el centro multimedia de código abierto, con tu cuenta, para que puedas reproducir tus archivos en tu TV.
-			Inicias sesión en la propia página de Google, Microsoft o Dropbox: este sitio nunca te pide ni ve tu contraseña, y los complementos solo pueden leer tus archivos.
+			Inicias sesión en la propia página de Google, Microsoft, Dropbox o pCloud: este sitio nunca te pide ni ve tu contraseña, y los complementos solo pueden leer tus archivos.
 			Es un proyecto de código abierto: <a href="${source}">código fuente</a>, <a href="/privacypolicy">política de privacidad</a>.`,
 	},
 	ownApp: {
@@ -40,7 +40,7 @@ export const es: Messages = {
 	},
 	funding: {
 		title: 'Ayuda a que este inicio de sesión siga funcionando',
-		text: 'Este servicio gratuito de inicio de sesión lo mantiene un solo desarrollador, para todos los que usan los complementos de Google Drive, OneDrive y Dropbox. Mantenerlo en línea, y que los complementos sigan funcionando cuando los servicios cambian, requiere tiempo y dinero. Si los complementos te resultan útiles, considera hacer una aportación.',
+		text: 'Este servicio gratuito de inicio de sesión lo mantiene un solo desarrollador, para todos los que usan los complementos de Google Drive, OneDrive, Dropbox y pCloud. Mantenerlo en línea, y que los complementos sigan funcionando cuando los servicios cambian, requiere tiempo y dinero. Si los complementos te resultan útiles, considera hacer una aportación.',
 		goal: 'Meta de este año: la revisión de seguridad que Google exige cada año para que el complemento de Google Drive pueda seguir iniciando sesión (USD 675), además de dominios, hosting, comisiones e impuestos.',
 		progress: (raised, goal) => `${raised} de ${goal} recaudados este año`,
 		button: 'Apoya el proyecto',
@@ -82,7 +82,7 @@ export const es: Messages = {
 		privacy: 'Política de privacidad',
 		source: 'Código fuente',
 		support: 'Apoya el proyecto',
-		disclaimer: 'Sin afiliación ni respaldo de Team Kodi, Google, Microsoft ni Dropbox.',
+		disclaimer: 'Sin afiliación ni respaldo de Team Kodi, Google, Microsoft, Dropbox ni pCloud.',
 	},
 	privacy: {
 		title: 'Política de privacidad',
@@ -92,15 +92,15 @@ export const es: Messages = {
 	<p class="meta">Esta es una traducción. Si hay alguna diferencia, prevalece la <a href="/privacypolicy?lang=en">versión original en inglés</a>.</p>
 
 	<p>
-		Esta política cubre los complementos <strong>Google Drive</strong>, <strong>OneDrive</strong> y <strong>Dropbox</strong> para Kodi y este servicio de inicio de sesión.
+		Esta política cubre los complementos <strong>Google Drive</strong>, <strong>OneDrive</strong>, <strong>Dropbox</strong> y <strong>pCloud</strong> para Kodi y este servicio de inicio de sesión.
 		Son proyectos de código abierto desarrollados y operados por Carlos Guzman (cguZZman). No tienen afiliación ni respaldo de
-		Team Kodi, Google, Microsoft ni Dropbox.
+		Team Kodi, Google, Microsoft, Dropbox ni pCloud.
 	</p>
 
 	<h2>En resumen</h2>
 	<ul>
 		<li>Los complementos solo <strong>leen</strong> tus archivos para que puedas explorarlos y reproducirlos en Kodi. Nunca cambian ni eliminan nada.</li>
-		<li>Tus archivos van directamente entre tu dispositivo Kodi y Google, Microsoft o Dropbox. Nunca pasan por este servidor.</li>
+		<li>Tus archivos van directamente entre tu dispositivo Kodi y Google, Microsoft, Dropbox o pCloud. Nunca pasan por este servidor.</li>
 		<li>Este servidor solo ayuda a tu dispositivo Kodi a iniciar sesión. Guarda los datos del inicio de sesión en memoria durante 3 minutos como máximo y nunca los almacena.</li>
 		<li>Nada se vende, se comparte con terceros ni se usa para publicidad.</li>
 	</ul>
@@ -133,16 +133,21 @@ export const es: Messages = {
 		<dt><code>sharing.read</code></dt>
 		<dd>Listar las carpetas y archivos que otros comparten contigo, en "Shared with me", y reproducirlos. Acceso de solo lectura.</dd>
 	</dl>
+	<h3>pCloud</h3>
+	<dl class="scopes">
+		<dt>Solo lectura, todas las carpetas</dt>
+		<dd>Listar tus carpetas y archivos, buscar en ellos y reproducirlos (videos, música, imágenes y subtítulos), y mostrar el correo de tu cuenta en el menú de Kodi. Las apps de pCloud reciben un solo permiso para toda la cuenta, y el de esta app es de solo lectura.</dd>
+	</dl>
 
 	<h2>Cómo circulan tus datos</h2>
 	<h3>Tus archivos</h3>
 	<p>
 		Tu dispositivo Kodi pide los nombres de archivo, las carpetas, las miniaturas y el contenido de los archivos directamente a Google,
-		Microsoft o Dropbox, y solo se usan para mostrarlos y reproducirlos en Kodi. Nunca pasan por este servidor.
+		Microsoft, Dropbox o pCloud, y solo se usan para mostrarlos y reproducirlos en Kodi. Nunca pasan por este servidor.
 	</p>
 	<h3>Inicio de sesión</h3>
 	<p>
-		Cuando ingresas el código de tu TV, este servidor te envía a Google, Microsoft o Dropbox para iniciar sesión. Cuando das tu autorización, el
+		Cuando ingresas el código de tu TV, este servidor te envía a Google, Microsoft, Dropbox o pCloud para iniciar sesión. Cuando das tu autorización, el
 		proveedor envía a este servidor un código de autorización de un solo uso. El servidor lo cambia por tokens de acceso y de
 		actualización, y los guarda <strong>en memoria</strong> hasta que tu dispositivo Kodi los recoge, como máximo 3 minutos después. Luego
 		se eliminan. Los tokens nunca se escriben en disco ni en registros.
@@ -161,6 +166,10 @@ export const es: Messages = {
 		Aproximadamente una vez por hora, tu dispositivo Kodi envía su token de actualización a este servidor. El servidor agrega las
 		credenciales de la aplicación, reenvía la solicitud a Google, Microsoft o Dropbox y devuelve el nuevo token de acceso a tu dispositivo. No
 		guarda los tokens ni los registra.
+	</p>
+	<p>
+		Los tokens de acceso de pCloud no caducan, así que no hay token de actualización ni nada que renovar: después de iniciar sesión,
+		tu dispositivo Kodi solo se comunica con pCloud.
 	</p>
 	<h3>Tu propia app de Google</h3>
 	<p>
@@ -207,7 +216,7 @@ export const es: Messages = {
 	<h2>Cómo se protegen tus datos</h2>
 	<p>Los datos de usuario de Google y los tokens de inicio de sesión son sensibles, y se protegen así:</p>
 	<ul>
-		<li><strong>Cifrado en tránsito:</strong> todo el tráfico entre tu navegador, tu dispositivo Kodi, este servidor, Google, Microsoft y Dropbox usa HTTPS (TLS). Este servidor solo acepta HTTPS e indica a los navegadores que nunca usen HTTP sin cifrar (HSTS).</li>
+		<li><strong>Cifrado en tránsito:</strong> todo el tráfico entre tu navegador, tu dispositivo Kodi, este servidor, Google, Microsoft, Dropbox y pCloud usa HTTPS (TLS). Este servidor solo acepta HTTPS e indica a los navegadores que nunca usen HTTP sin cifrar (HSTS).</li>
 		<li><strong>Minimización de datos:</strong> solo se pide acceso de solo lectura. Este servidor nunca pide tus archivos ni sus detalles, y no tiene ninguna base de datos de usuarios, cuentas ni datos de usuario de Google.</li>
 		<li><strong>Manejo de tokens:</strong> en este servidor, los tokens solo existen en memoria, como máximo 3 minutos durante el inicio de sesión o mientras dura una solicitud de actualización. Nunca se escriben en disco, en una base de datos ni en registros. En tu dispositivo Kodi, los complementos quitan los tokens de todo lo que escriben en el registro de Kodi.</li>
 		<li><strong>Control de acceso:</strong> un código de inicio de sesión solo se puede usar desde la misma red que el dispositivo Kodi que lo pidió, debe terminarse en el mismo navegador que lo empezó (una cookie de un solo uso y PKCE), y los tokens resultantes solo se pueden recoger con un secreto aleatorio que solo conoce ese dispositivo Kodi. Los códigos caducan a los 3 minutos y funcionan una sola vez. Las solicitudes tienen límites de frecuencia para evitar abusos.</li>
@@ -225,8 +234,8 @@ export const es: Messages = {
 			<strong>Revocar el acceso:</strong> puedes revocar el acceso del complemento en cualquier momento en los
 			<a href="https://myaccount.google.com/permissions">permisos de tu cuenta de Google</a>, tu
 			<a href="https://account.live.com/consent/Manage">cuenta personal de Microsoft</a>, tu
-			<a href="https://myapplications.microsoft.com/">cuenta profesional o educativa de Microsoft</a> o las
-			<a href="https://www.dropbox.com/account/connected_apps">aplicaciones conectadas de tu cuenta de Dropbox</a>. Los tokens dejan de funcionar de inmediato.
+			<a href="https://myapplications.microsoft.com/">cuenta profesional o educativa de Microsoft</a>, las
+			<a href="https://www.dropbox.com/account/connected_apps">aplicaciones conectadas de tu cuenta de Dropbox</a> o la configuración de tu cuenta de pCloud. Los tokens dejan de funcionar de inmediato.
 		</li>
 		<li>Como este servidor no guarda datos sobre ti, no hay nada que eliminar en el servidor. Si tienes preguntas sobre tus datos, usa el contacto de abajo.</li>
 	</ul>

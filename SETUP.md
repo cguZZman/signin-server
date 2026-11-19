@@ -6,7 +6,7 @@ You need:
 
 - A Cloudflare account, and a domain whose DNS is on Cloudflare (the Worker gets a custom domain on it). Use a domain for this service only: the settings in step 3 apply to the whole domain.
 - Node.js 22 or later.
-- A Google Cloud project for Google Drive, a Microsoft Entra app registration for OneDrive, a Dropbox app for Dropbox, or any of them.
+- A Google Cloud project for Google Drive, a Microsoft Entra app registration for OneDrive, a Dropbox app for Dropbox, a pCloud app for pCloud, or any of them.
 
 In the steps below, `https://login.example.com` stands for your service's address.
 
@@ -42,6 +42,12 @@ The service only needs the providers you want to use.
 3. **Settings → OAuth 2 → Redirect URIs:** `https://login.example.com/callback`. Keep the **App key** and **App secret**.
 4. New apps are in development status: up to 500 users can link them (click **Enable additional users** to allow others than you). Apply for production when you need more.
 
+### pCloud
+
+1. In pCloud's [My applications](https://docs.pcloud.com/my_apps/), signed in to your pCloud account, create an app: **Access:** all folders, **Permissions:** read only.
+2. Add the redirect URI `https://login.example.com/callback`.
+3. pCloud reviews new apps: the client ID and secret are shown once it approves yours.
+
 ## 2. Configure the Worker
 
 Clone this repository and install the tools:
@@ -63,7 +69,8 @@ Edit `wrangler.jsonc`:
 | `PROVIDER_GOOGLEDRIVE_CLIENT_ID` | Your Google client ID (empty if you don't use Google Drive) |
 | `PROVIDER_ONEDRIVE_CLIENT_ID` | Your Entra application (client) ID (empty if you don't use OneDrive) |
 | `PROVIDER_DROPBOX_CLIENT_ID` | Your Dropbox app key (empty if you don't use Dropbox) |
-| `PROVIDER_*_URL_AUTHORIZE`, `PROVIDER_*_URL_TOKEN` | Already set to Google's and Microsoft's endpoints. |
+| `PROVIDER_PCLOUD_CLIENT_ID` | Your pCloud client ID (empty if you don't use pCloud) |
+| `PROVIDER_*_URL_AUTHORIZE`, `PROVIDER_*_URL_TOKEN` | Already set to each provider's endpoints. |
 | `FUNDING_URL`, `FUNDING_GOAL`, `FUNDING_RAISED` | Optional donation card on the success page. Leave `FUNDING_URL` empty to hide it. |
 
 Optional vars, with their defaults:
@@ -83,6 +90,7 @@ Store the client secrets as encrypted Worker secrets, never in `wrangler.jsonc`:
 npx wrangler secret put PROVIDER_GOOGLEDRIVE_CLIENT_SECRET
 npx wrangler secret put PROVIDER_ONEDRIVE_CLIENT_SECRET
 npx wrangler secret put PROVIDER_DROPBOX_CLIENT_SECRET
+npx wrangler secret put PROVIDER_PCLOUD_CLIENT_SECRET
 ```
 
 ### Moving from another OAuth app

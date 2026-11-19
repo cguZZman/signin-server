@@ -7,14 +7,14 @@ export const en: Messages = {
 	index: {
 		title: 'Enter your code',
 		heading: 'Connect Kodi to your cloud drive',
-		lead: "Enter the code shown on your TV. You'll then sign in with Google, Microsoft or Dropbox.",
+		lead: "Enter the code shown on your TV. You'll then sign in with Google, Microsoft, Dropbox or pCloud.",
 		notice: 'Only enter a code shown by your own Kodi device, never one someone sent you.',
 		codeLabel: 'Code from your TV',
 		continue: 'Continue',
 		aboutSummary: 'What is this?',
-		about: (source) => `This page connects the <strong>Google Drive</strong>, <strong>OneDrive</strong> and <strong>Dropbox</strong> add-ons for
+		about: (source) => `This page connects the <strong>Google Drive</strong>, <strong>OneDrive</strong>, <strong>Dropbox</strong> and <strong>pCloud</strong> add-ons for
 			<a href="https://kodi.tv/">Kodi</a>, the open-source media center, to your account, so you can play your files on your TV.
-			You sign in on Google's, Microsoft's or Dropbox's own page; this site never asks for or sees your password, and the add-ons can only read your files.
+			You sign in on Google's, Microsoft's, Dropbox's or pCloud's own page; this site never asks for or sees your password, and the add-ons can only read your files.
 			It is an open-source project: <a href="${source}">source code</a>, <a href="/privacypolicy">privacy policy</a>.`,
 	},
 	ownApp: {
@@ -39,7 +39,7 @@ export const en: Messages = {
 	},
 	funding: {
 		title: 'Help keep this sign-in working',
-		text: 'This free sign-in service is run by one developer, for everyone using the Google Drive, OneDrive and Dropbox add-ons. Keeping it online, and keeping the add-ons working as the services change, takes time and money. If the add-ons are useful to you, please consider chipping in.',
+		text: 'This free sign-in service is run by one developer, for everyone using the Google Drive, OneDrive, Dropbox and pCloud add-ons. Keeping it online, and keeping the add-ons working as the services change, takes time and money. If the add-ons are useful to you, please consider chipping in.',
 		goal: "This year's goal: the security review Google requires every year so the Google Drive add-on can keep signing in ($675), plus domains, hosting, payment fees and taxes.",
 		progress: (raised, goal) => `${raised} of ${goal} raised this year`,
 		button: 'Support the project',
@@ -81,7 +81,7 @@ export const en: Messages = {
 		privacy: 'Privacy policy',
 		source: 'Source code',
 		support: 'Support the project',
-		disclaimer: 'Not affiliated with or endorsed by Team Kodi, Google, Microsoft or Dropbox.',
+		disclaimer: 'Not affiliated with or endorsed by Team Kodi, Google, Microsoft, Dropbox or pCloud.',
 	},
 	privacy: {
 		title: 'Privacy policy',
@@ -90,15 +90,15 @@ export const en: Messages = {
 	<p class="meta">Last updated: November 5, 2026</p>
 
 	<p>
-		This policy covers the <strong>Google Drive</strong>, <strong>OneDrive</strong> and <strong>Dropbox</strong> add-ons for Kodi and this sign-in service.
+		This policy covers the <strong>Google Drive</strong>, <strong>OneDrive</strong>, <strong>Dropbox</strong> and <strong>pCloud</strong> add-ons for Kodi and this sign-in service.
 		They are open-source projects developed and run by Carlos Guzman (cguZZman). They are not affiliated with or
-		endorsed by Team Kodi, Google, Microsoft or Dropbox.
+		endorsed by Team Kodi, Google, Microsoft, Dropbox or pCloud.
 	</p>
 
 	<h2>In short</h2>
 	<ul>
 		<li>The add-ons only <strong>read</strong> your files so you can browse and play them in Kodi. They never change or delete anything.</li>
-		<li>Your files go directly between your Kodi device and Google, Microsoft or Dropbox. They never pass through this server.</li>
+		<li>Your files go directly between your Kodi device and Google, Microsoft, Dropbox or pCloud. They never pass through this server.</li>
 		<li>This server only helps your Kodi device sign in. It keeps sign-in data in memory for at most 3 minutes and never stores it.</li>
 		<li>Nothing is sold, shared with third parties, or used for advertising.</li>
 	</ul>
@@ -131,16 +131,21 @@ export const en: Messages = {
 		<dt><code>sharing.read</code></dt>
 		<dd>List the folders and files others share with you, under "Shared with me", and play them. Read-only access.</dd>
 	</dl>
+	<h3>pCloud</h3>
+	<dl class="scopes">
+		<dt>Read only, all folders</dt>
+		<dd>List, search and play your folders and files (videos, music, pictures and subtitles), and show your account's email address in the Kodi menu. pCloud apps get one permission for the whole account, and this app's is read-only.</dd>
+	</dl>
 
 	<h2>How your data flows</h2>
 	<h3>Your files</h3>
 	<p>
-		File names, folders, thumbnails and file contents are requested by your Kodi device directly from Google, Microsoft or Dropbox and are
+		File names, folders, thumbnails and file contents are requested by your Kodi device directly from Google, Microsoft, Dropbox or pCloud and are
 		only used to display and play them in Kodi. They never pass through this server.
 	</p>
 	<h3>Signing in</h3>
 	<p>
-		When you enter the code from your TV, this server sends you to Google, Microsoft or Dropbox to sign in. After you approve, the provider
+		When you enter the code from your TV, this server sends you to Google, Microsoft, Dropbox or pCloud to sign in. After you approve, the provider
 		sends this server a one-time authorization code. The server exchanges it for access and refresh tokens and holds them
 		<strong>in memory</strong> until your Kodi device collects them, at most 3 minutes later. They are then deleted. Tokens
 		are never written to disk or to logs.
@@ -159,6 +164,10 @@ export const en: Messages = {
 		About once an hour, your Kodi device sends its refresh token to this server. The server adds the application's credentials,
 		forwards the request to Google, Microsoft or Dropbox, and returns the new access token to your device. It does not keep or log the
 		tokens.
+	</p>
+	<p>
+		pCloud's access tokens don't expire, so there is no refresh token and nothing to renew: after signing in, your Kodi device
+		only talks to pCloud.
 	</p>
 	<h3>Your own Google app</h3>
 	<p>
@@ -203,7 +212,7 @@ export const en: Messages = {
 	<h2>How your data is protected</h2>
 	<p>Google user data and sign-in tokens are sensitive, and are protected as follows:</p>
 	<ul>
-		<li><strong>Encryption in transit:</strong> all traffic between your browser, your Kodi device, this server, Google, Microsoft and Dropbox uses HTTPS (TLS). This server only accepts HTTPS and tells browsers to never use plain HTTP (HSTS).</li>
+		<li><strong>Encryption in transit:</strong> all traffic between your browser, your Kodi device, this server, Google, Microsoft, Dropbox and pCloud uses HTTPS (TLS). This server only accepts HTTPS and tells browsers to never use plain HTTP (HSTS).</li>
 		<li><strong>Data minimization:</strong> only read-only access is requested. This server never requests your files or their details, and keeps no database of users, accounts or Google user data.</li>
 		<li><strong>Token handling:</strong> on this server, tokens exist only in memory, for at most 3 minutes during sign-in or for the duration of a refresh request. They are never written to disk, to a database or to logs. On your Kodi device, the add-ons remove tokens from everything they write to the Kodi log.</li>
 		<li><strong>Access control:</strong> a sign-in code can only be used from the same network as the Kodi device that requested it, must be finished in the same browser that started it (a one-time cookie and PKCE), and the resulting tokens can only be collected with a random secret known only to that Kodi device. Codes expire after 3 minutes and work once. Requests are rate-limited to prevent abuse.</li>
@@ -221,8 +230,8 @@ export const en: Messages = {
 			<strong>Revoking access:</strong> you can revoke the add-on's access at any time in your
 			<a href="https://myaccount.google.com/permissions">Google account permissions</a>,
 			<a href="https://account.live.com/consent/Manage">Microsoft personal account</a>,
-			<a href="https://myapplications.microsoft.com/">Microsoft work or school account</a> or
-			<a href="https://www.dropbox.com/account/connected_apps">Dropbox connected apps</a>. The tokens stop working immediately.
+			<a href="https://myapplications.microsoft.com/">Microsoft work or school account</a>,
+			<a href="https://www.dropbox.com/account/connected_apps">Dropbox connected apps</a> or your pCloud account settings. The tokens stop working immediately.
 		</li>
 		<li>Because this server keeps no data about you, there is nothing to delete on the server. If you have questions about your data, use the contact below.</li>
 	</ul>

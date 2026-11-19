@@ -1,6 +1,6 @@
 import type { Env, Rejections, Store } from './env';
 import { type Messages, messages, negotiate } from './i18n';
-import { authorizeUrl, exchangeCode, isProvider, ownClientSupported, refresh, TokenError, validOwnClient } from './oauth';
+import { authorizeUrl, exchangeCode, isProvider, ownClientSupported, refresh, refreshes, regionParam, TokenError, validOwnClient } from './oauth';
 import { accessUser } from './access';
 import type { Archive } from './archive';
 import { type History, usageErrorPage, usagePage } from './dashboard';
@@ -176,6 +176,9 @@ async function route(request: Request, env: Env, store: Store, rejections: Rejec
 		if (!isProvider(provider) || !refreshToken) {
 			return json({ status: 400, error: 'Provider and refresh token required' }, 400);
 		}
+		if (!refreshes(provider)) {
+			return json({ status: 400, error: "This provider's tokens don't expire" }, 400);
+		}
 		try {
 			const refreshed = await refresh(env, provider, refreshToken);
 			track({ event: 'refresh', provider, app: refreshed.app, outcome: 'ok' });
@@ -308,7 +311,8 @@ async function callback(env: Env, store: Store, archive: Archive, t: Messages, t
 	const clearCookie = signinCookie('', 0);
 	let page: Response;
 	try {
-		const tokens = await exchangeCode(env, finished.provider, code, finished.codeVerifier, finished.ownClient);
+		const region = regionParam(finished.provider);
+		const tokens = await exchangeCode(env, finished.provider, code, finished.codeVerifier, finished.ownClient, region ? form.get(region) : undefined);
 		const stored = await store.storeTokens(state, tokens);
 		const app = finished.ownClient ? 'own' : undefined;
 		track({ event: 'signin', provider: finished.provider, app, outcome: stored ? 'completed' : 'expired' });

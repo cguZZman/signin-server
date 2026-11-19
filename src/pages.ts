@@ -41,7 +41,7 @@ function layout(t: Messages, title: string, state: State, content: string, head 
 	<meta charset="utf-8"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1"/>
 	<meta name="color-scheme" content="light dark"/>
-	<meta name="description" content="Sign-in page of the open-source Google Drive, OneDrive and Dropbox add-ons for the Kodi media center."/>
+	<meta name="description" content="Sign-in page of the open-source Google Drive, OneDrive, Dropbox and pCloud add-ons for the Kodi media center."/>
 	<title>${escape(title)} · ${APP_NAME}</title>
 	<link rel="icon" href="/favicon.ico"/>
 	<link rel="stylesheet" href="/css/app.css"/>
@@ -219,7 +219,7 @@ export function failurePage(t: Messages, error?: { message?: ErrorMessage; text?
 }
 
 // The companies users sign in with, by provider.
-const SIGNIN_WITH: Record<string, string> = { googledrive: 'Google', onedrive: 'Microsoft', dropbox: 'Dropbox' };
+const SIGNIN_WITH: Record<string, string> = { googledrive: 'Google', onedrive: 'Microsoft', dropbox: 'Dropbox', pcloud: 'pCloud' };
 
 /**
  * Answers the code form: forwards to the provider's sign-in page with a refresh instead of an HTTP redirect, so the
