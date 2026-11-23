@@ -88,7 +88,7 @@ export const es: Messages = {
 		title: 'Política de privacidad',
 		body: (source) => `
 	<h1>Política de privacidad</h1>
-	<p class="meta">Última actualización: 5 de noviembre de 2026</p>
+	<p class="meta">Última actualización: 23 de noviembre de 2026</p>
 	<p class="meta">Esta es una traducción. Si hay alguna diferencia, prevalece la <a href="/privacypolicy?lang=en">versión original en inglés</a>.</p>
 
 	<p>

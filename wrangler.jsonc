@@ -39,9 +39,9 @@
 		"PROVIDER_DROPBOX_CLIENT_ID": "3uewl96ns5fm02r",
 		"PROVIDER_DROPBOX_URL_AUTHORIZE": "https://www.dropbox.com/oauth2/authorize",
 		"PROVIDER_DROPBOX_URL_TOKEN": "https://api.dropboxapi.com/oauth2/token",
-		// pCloud's app is pending review: its client ID goes here once approved. The token URL is for US accounts; the
-		// callback names the account's host (api or eapi.pcloud.com), and the code is exchanged there (oauth.ts).
-		"PROVIDER_PCLOUD_CLIENT_ID": "",
+		// The token URL is for US accounts; the callback names the account's host (api or eapi.pcloud.com), and the
+		// code is exchanged there (oauth.ts).
+		"PROVIDER_PCLOUD_CLIENT_ID": "1CPpJbR3zb",
 		"PROVIDER_PCLOUD_URL_AUTHORIZE": "https://my.pcloud.com/oauth2/authorize",
 		"PROVIDER_PCLOUD_URL_TOKEN": "https://api.pcloud.com/oauth2_token",
 		"ANALYTICS_ACCOUNT_ID": "08afddbf5c435f33adc96db103108e10",

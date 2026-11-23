@@ -87,7 +87,7 @@ export const en: Messages = {
 		title: 'Privacy policy',
 		body: (source) => `
 	<h1>Privacy policy</h1>
-	<p class="meta">Last updated: November 5, 2026</p>
+	<p class="meta">Last updated: November 23, 2026</p>
 
 	<p>
 		This policy covers the <strong>Google Drive</strong>, <strong>OneDrive</strong>, <strong>Dropbox</strong> and <strong>pCloud</strong> add-ons for Kodi and this sign-in service.
