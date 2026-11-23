@@ -1,6 +1,6 @@
 # signin-server
 
-The sign-in service used by the [Google Drive](https://github.com/cguZZman/plugin.googledrive), [OneDrive](https://github.com/cguZZman/plugin.onedrive), [Dropbox](https://github.com/cguZZman/plugin.dropbox) and pCloud add-ons for Kodi, running as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
+The sign-in service used by the [Google Drive](https://github.com/cguZZman/plugin.googledrive), [OneDrive](https://github.com/cguZZman/plugin.onedrive), [Dropbox](https://github.com/cguZZman/plugin.dropbox) and [pCloud](https://github.com/cguZZman/plugin.pcloud) add-ons for Kodi, running as a [Cloudflare Worker](https://developers.cloudflare.com/workers/).
 
 A TV can't easily show a Google, Microsoft, Dropbox or pCloud sign-in page, and the add-ons can't keep an OAuth client secret private. This small service does both jobs: it lets you sign in from your phone or computer with a short code shown in Kodi, and it adds the client secret when the add-on refreshes its tokens.
 
