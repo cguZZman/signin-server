@@ -43,13 +43,13 @@ describe('pages', () => {
 		}
 		const success = await (await server.get('/auth-success')).text();
 		expect(success).toContain('Google Drive, OneDrive, Dropbox and pCloud add-ons');
-		expect(success, 'the goal is explained only with a goal').not.toContain('security review');
+		expect(success, 'the goal is explained only with a goal').not.toContain("This year's goal");
 	});
 
 	it('show the funding card when configured', async () => {
 		server = new Server(testEnv({ FUNDING_URL: 'https://example.org/donate', FUNDING_GOAL: '1500', FUNDING_RAISED: '420' }));
 		const page = await (await server.get('/auth-success')).text();
-		for (const part of ['class="funding"', 'href="https://example.org/donate"', 'value="28"', '$420 of $1,500 raised this year', 'security review Google requires']) {
+		for (const part of ['class="funding"', 'href="https://example.org/donate"', 'value="28"', '$420 of $1,500 raised this year', "This year's goal: domains, hosting"]) {
 			expect(page).toContain(part);
 		}
 	});

@@ -41,7 +41,7 @@ export const es: Messages = {
 	funding: {
 		title: 'Ayuda a que este inicio de sesión siga funcionando',
 		text: 'Este servicio gratuito de inicio de sesión lo mantiene un solo desarrollador, para todos los que usan los complementos de Google Drive, OneDrive, Dropbox y pCloud. Mantenerlo en línea, y que los complementos sigan funcionando cuando los servicios cambian, requiere tiempo y dinero. Si los complementos te resultan útiles, considera hacer una aportación.',
-		goal: 'Meta de este año: la revisión de seguridad que Google exige cada año para que el complemento de Google Drive pueda seguir iniciando sesión (USD 675), además de dominios, hosting, comisiones e impuestos.',
+		goal: 'Meta de este año: dominios, hosting, comisiones e impuestos.',
 		progress: (raised, goal) => `${raised} de ${goal} recaudados este año`,
 		button: 'Apoya el proyecto',
 	},
