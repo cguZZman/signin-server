@@ -73,6 +73,14 @@ export function regionParam(provider: string): string | undefined {
 	return PROVIDERS[provider]?.regions?.param;
 }
 
+/**
+ * Whether the service's own app doesn't take new sign-ins (PROVIDER_<NAME>_SHARED_APP_CLOSED=1), for example because the
+ * provider blocks it: users are then asked for their own OAuth app instead of being sent to a page that refuses them.
+ */
+export function sharedAppClosed(env: Env, provider: string): boolean {
+	return ownClientSupported(provider) && setting(env, provider, 'SHARED_APP_CLOSED') === '1';
+}
+
 /** Whether the client ID and secret the user entered look like the provider's. */
 export function validOwnClient(provider: string, ownClient: OwnClient): boolean {
 	const format = PROVIDERS[provider]?.ownClientId;

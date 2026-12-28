@@ -423,6 +423,22 @@ h2 {
 	font-size: 0.875rem;
 }
 
+/* Page that asks for the user's own Google app */
+
+.own-app-steps {
+	margin: 0 0 16px;
+	padding-left: 22px;
+	text-align: left;
+}
+
+.own-app-steps li + li {
+	margin-top: 8px;
+}
+
+.own-app-shared {
+	margin-top: 16px;
+}
+
 /* Help disclosure */
 
 .help {

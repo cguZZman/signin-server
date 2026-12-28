@@ -41,7 +41,7 @@ export interface CreatedPin {
 }
 
 export type StartedSignin =
-	| { status: 'ok'; provider: string; browserNonce: string; codeVerifier: string; ownClient?: OwnClient }
+	| { status: 'ok'; provider: string; browserNonce: string; codeVerifier: string; ownClient?: OwnClient; ownClientSupported: boolean }
 	// The user chose their own OAuth app, but the add-on that created the code can't refresh its tokens.
 	| { status: 'own-client-unsupported'; provider: string };
 
@@ -118,7 +118,7 @@ export class SigninState {
 		stored.browserNonce = base64url(32);
 		stored.codeVerifier = base64url(32);
 		stored.ownClient = ownClient;
-		return { status: 'ok', provider: stored.provider, browserNonce: stored.browserNonce, codeVerifier: stored.codeVerifier, ownClient };
+		return { status: 'ok', provider: stored.provider, browserNonce: stored.browserNonce, codeVerifier: stored.codeVerifier, ownClient, ownClientSupported: stored.ownClientSupported };
 	}
 
 	/** Accepts the provider's callback once, and only in the browser that started the sign-in. */

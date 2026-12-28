@@ -13,6 +13,7 @@ export interface Env {
 	FUNDING_GOAL?: string;
 	FUNDING_RAISED?: string;
 	// PROVIDER_<NAME>_CLIENT_ID, _CLIENT_SECRET, _URL_AUTHORIZE, _URL_TOKEN, and optionally
+	// PROVIDER_<NAME>_SHARED_APP_CLOSED ("1": ask new users for their own OAuth app; see oauth.ts),
 	// PROVIDER_<NAME>_LEGACY_CLIENT_ID and _LEGACY_CLIENT_SECRET, for NAME GOOGLEDRIVE and ONEDRIVE.
 	[name: `PROVIDER_${string}`]: string | undefined;
 	// Usage counts (Workers Analytics Engine), and the token drive-login sends its summaries with. Both optional:

@@ -67,6 +67,7 @@ Edit `wrangler.jsonc`:
 |---|---|
 | `SITE_URL` | `https://login.example.com`. The OAuth callback is `SITE_URL/callback`; requests to any other host name of the Worker redirect here. |
 | `PROVIDER_GOOGLEDRIVE_CLIENT_ID` | Your Google client ID (empty if you don't use Google Drive) |
+| `PROVIDER_GOOGLEDRIVE_SHARED_APP_CLOSED` | Remove it to sign in with your own Google client ID above. `1` asks every user for a Google app of their own. |
 | `PROVIDER_ONEDRIVE_CLIENT_ID` | Your Entra application (client) ID (empty if you don't use OneDrive) |
 | `PROVIDER_DROPBOX_CLIENT_ID` | Your Dropbox app key (empty if you don't use Dropbox) |
 | `PROVIDER_PCLOUD_CLIENT_ID` | Your pCloud client ID (empty if you don't use pCloud) |

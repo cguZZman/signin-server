@@ -49,6 +49,20 @@ export interface Messages {
 		clientSecret: string;
 		note: string;
 	};
+	// Asks for the user's own Google app when this service's doesn't take new sign-ins.
+	ownAppPage: {
+		title: string;
+		heading: string;
+		lead: string;
+		// HTML. guide: the guide's URL.
+		create: (guide: string) => string;
+		expires: string;
+		enter: string;
+		update: string;
+		sharedSummary: string;
+		sharedText: string;
+		sharedButton: string;
+	};
 	help: {
 		summary: string;
 		network: string;

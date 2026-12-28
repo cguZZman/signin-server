@@ -92,6 +92,57 @@ export interface CodeForm {
 	clientId?: string;
 }
 
+function ownAppFields(t: Messages, form: CodeForm, attributes: string): string {
+	return `<label for="client_id">${t.ownApp.clientId}</label>
+			<input id="client_id" name="client_id" type="text" maxlength="100" autocomplete="off" spellcheck="false"
+				value="${escape(form.clientId ?? '')}" placeholder="123456789012-abc….apps.googleusercontent.com"${attributes}/>
+			<label for="client_secret">${t.ownApp.clientSecret}</label>
+			<input id="client_secret" name="client_secret" type="password" maxlength="128" autocomplete="off" spellcheck="false"${attributes}/>
+			<p class="own-app-note">${t.ownApp.note}</p>`;
+}
+
+/**
+ * Asks for the user's own Google app, after a Google Drive code, when the service's app doesn't take new sign-ins.
+ * supported: the add-on that created the code can use it; older ones have to be updated first.
+ */
+export function ownAppPage(t: Messages, form: CodeForm, supported: boolean, error?: ErrorMessage): string {
+	const pin = `<input type="hidden" name="pin" value="${escape(form.pin ?? '')}"/>`;
+	const invalid = error ? ' aria-invalid="true" aria-describedby="own-app-error"' : '';
+	const own = supported
+		? `<ol class="own-app-steps">
+		<li>${t.ownAppPage.create(OWN_APP_GUIDE_URL)}</li>
+		<li>${t.ownAppPage.expires}</li>
+		<li>${t.ownAppPage.enter}</li>
+	</ol>
+	<form method="post" action="/authorize">
+		${pin}
+		${error ? `<p id="own-app-error" class="alert" role="alert">${t.errors[error]}</p>` : ''}
+		<div class="own-app">
+			${ownAppFields(t, form, invalid)}
+		</div>
+		<button class="button primary block" type="submit">${t.index.continue}</button>
+	</form>`
+		: `<p class="alert" role="alert">${t.ownAppPage.update}</p>`;
+	return layout(
+		t,
+		t.ownAppPage.title,
+		'code',
+		`<h1>${t.ownAppPage.heading}</h1>
+	<p class="lead">${t.ownAppPage.lead}</p>
+	${own}
+
+	<details class="help">
+		<summary>${t.ownAppPage.sharedSummary}</summary>
+		<p>${t.ownAppPage.sharedText}</p>
+		<form class="own-app-shared" method="post" action="/authorize">
+			${pin}
+			<input type="hidden" name="shared" value="1"/>
+			<button class="button secondary block" type="submit">${t.ownAppPage.sharedButton}</button>
+		</form>
+	</details>`,
+	);
+}
+
 export function indexPage(t: Messages, sourceId: string, form: CodeForm = {}, error?: ErrorMessage): string {
 	const ownClientError = error?.startsWith('error.ownclient.');
 	const invalid = error && !ownClientError ? ' aria-invalid="true" aria-describedby="pin-error"' : '';
@@ -120,12 +171,7 @@ export function indexPage(t: Messages, sourceId: string, form: CodeForm = {}, er
 		<details class="own-app"${ownClientOpen}>
 			<summary>${t.ownApp.summary}</summary>
 			<p>${t.ownApp.intro(OWN_APP_GUIDE_URL)}</p>
-			<label for="client_id">${t.ownApp.clientId}</label>
-			<input id="client_id" name="client_id" type="text" maxlength="100" autocomplete="off" spellcheck="false"
-				value="${escape(form.clientId ?? '')}" placeholder="123456789012-abc….apps.googleusercontent.com"${clientInvalid}/>
-			<label for="client_secret">${t.ownApp.clientSecret}</label>
-			<input id="client_secret" name="client_secret" type="password" maxlength="128" autocomplete="off" spellcheck="false"${clientInvalid}/>
-			<p class="own-app-note">${t.ownApp.note}</p>
+			${ownAppFields(t, form, clientInvalid)}
 		</details>
 		<button class="button primary block" type="submit">${t.index.continue}</button>
 	</form>

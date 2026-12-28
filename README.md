@@ -18,7 +18,7 @@ It replaces [drive-login](https://github.com/cguZZman/drive-login), the earlier 
 
 **pCloud regions.** pCloud keeps each account in the US or in Europe, each with its own API host. The callback names it (`hostname`: `api.pcloud.com` or `eapi.pcloud.com`); the service exchanges the code at that host, only ever one of those two, and hands it to Kodi with the token as `hostname`. pCloud answers errors with HTTP 200 and a nonzero `result`, which the service reports like other providers' errors.
 
-**Your own Google app.** Google Drive users can sign in with an OAuth client of their own Google Cloud project instead of the service's: they enter its client ID and secret with the code (the form's optional section). The service signs in with that client and hands Kodi its credentials with the tokens; Kodi then refreshes them with Google itself, not through the service. Only add-on versions that can do so offer it, by creating the code with `own_client=1`.
+**Your own Google app.** Google Drive users can sign in with an OAuth client of their own Google Cloud project instead of the service's: they enter its client ID and secret with the code (the form's optional section). The service signs in with that client and hands Kodi its credentials with the tokens; Kodi then refreshes them with Google itself, not through the service. Only add-on versions that can do so offer it, by creating the code with `own_client=1`. The public instance's Google app doesn't take new sign-ins, so a Google Drive code there leads to a page that asks for the user's own app (`PROVIDER_GOOGLEDRIVE_SHARED_APP_CLOSED`).
 
 File contents never go through this service: Kodi talks to Google, Microsoft, Dropbox and pCloud directly. The service keeps no database and doesn't write or log tokens.
 

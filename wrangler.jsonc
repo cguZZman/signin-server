@@ -33,6 +33,8 @@
 		"PROVIDER_GOOGLEDRIVE_CLIENT_ID": "1047961481835-irafu8tpk1m8le4kr2m0ga46u96kua9s.apps.googleusercontent.com",
 		"PROVIDER_GOOGLEDRIVE_URL_AUTHORIZE": "https://accounts.google.com/o/oauth2/v2/auth",
 		"PROVIDER_GOOGLEDRIVE_URL_TOKEN": "https://oauth2.googleapis.com/token",
+		// Google blocks new sign-ins to this app: ask for the user's own Google app instead of sending them there.
+		"PROVIDER_GOOGLEDRIVE_SHARED_APP_CLOSED": "1",
 		"PROVIDER_ONEDRIVE_CLIENT_ID": "3631870c-f134-4a7a-a6be-24219608f288",
 		"PROVIDER_ONEDRIVE_URL_AUTHORIZE": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
 		"PROVIDER_ONEDRIVE_URL_TOKEN": "https://login.microsoftonline.com/common/oauth2/v2.0/token",

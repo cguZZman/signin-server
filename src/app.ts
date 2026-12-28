@@ -1,11 +1,11 @@
 import type { Env, Rejections, Store } from './env';
 import { type Messages, messages, negotiate } from './i18n';
-import { authorizeUrl, exchangeCode, isProvider, ownClientSupported, refresh, refreshes, regionParam, TokenError, validOwnClient } from './oauth';
+import { authorizeUrl, exchangeCode, isProvider, ownClientSupported, refresh, refreshes, regionParam, sharedAppClosed, TokenError, validOwnClient } from './oauth';
 import { accessUser } from './access';
 import type { Archive } from './archive';
 import { type History, usageErrorPage, usagePage } from './dashboard';
 import { driveMetrics } from './google';
-import { closedPage, continuePage, failurePage, indexPage, notFoundPage, privacyPage, successPage, tooManyPage } from './pages';
+import { closedPage, continuePage, failurePage, indexPage, notFoundPage, ownAppPage, privacyPage, successPage, tooManyPage } from './pages';
 import { dayList, loadReport, PERIODS, sqlApi } from './report';
 import { ipv6Groups, type Limit, type OwnClient, type Rejection } from './state';
 import { clientInfo, ingest, record, type UsageEvent } from './usage';
@@ -126,7 +126,7 @@ async function route(request: Request, env: Env, store: Store, rejections: Rejec
 		const form = await params(request);
 		const post = request.method === 'POST';
 		const ownClient = post ? { id: form.get('client_id') ?? '', secret: form.get('client_secret') ?? '' } : undefined;
-		return signin(env, store, t, track, client, form.get('pin') ?? '', post, ownClient?.id || ownClient?.secret ? ownClient : undefined);
+		return signin(env, store, t, track, client, form.get('pin') ?? '', post, ownClient?.id || ownClient?.secret ? ownClient : undefined, form.get('shared') === '1');
 	}
 	if (path.startsWith('/signin/')) {
 		return signin(env, store, t, track, client, path.slice('/signin/'.length));
@@ -241,10 +241,10 @@ async function usage(env: Env, request: Request, t: Messages, archive: Archive):
 	return new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 }
 
-/** Sends the browser to the provider when the code exists and was created from this network. */
 /**
  * Starts the sign-in for a code from Kodi. ownClient: the client ID and secret the user entered to sign in with their
- * own OAuth app (only from the form, so the secret is never in a URL).
+ * own OAuth app (only from the form, so the secret is never in a URL). shared: the user chose the service's app although
+ * it doesn't take new sign-ins (they may have signed in with it before).
  */
 async function signin(
 	env: Env,
@@ -255,6 +255,7 @@ async function signin(
 	pin: string,
 	fromForm = false,
 	ownClient?: OwnClient,
+	shared = false,
 ): Promise<Response> {
 	// The letter O is a common typo for zero: codes are hexadecimal.
 	const code = pin.trim().toUpperCase().replace(/O/g, '0');
@@ -268,12 +269,20 @@ async function signin(
 	}
 	if (started.status === 'own-client-unsupported') {
 		track({ event: 'signin_start', provider: started.provider, app: 'own', outcome: 'own_client_unsupported' });
-		return html(indexPage(t, sourceId(client), form, 'error.ownclient.unsupported'));
+		return html(
+			sharedAppClosed(env, started.provider) ? ownAppPage(t, form, false) : indexPage(t, sourceId(client), form, 'error.ownclient.unsupported'),
+		);
 	}
 	// The provider is only known from the code: the ID and secret are checked against its formats now.
 	if (started.ownClient && !validOwnClient(started.provider, started.ownClient)) {
 		track({ event: 'signin_start', provider: started.provider, app: 'own', outcome: 'invalid_own_client' });
-		return html(indexPage(t, sourceId(client), form, 'error.ownclient.invalid'));
+		const error = 'error.ownclient.invalid';
+		return html(sharedAppClosed(env, started.provider) ? ownAppPage(t, form, true, error) : indexPage(t, sourceId(client), form, error));
+	}
+	if (!started.ownClient && !shared && sharedAppClosed(env, started.provider)) {
+		track({ event: 'signin_start', provider: started.provider, outcome: 'own_app_page' });
+		// Right after a deploy, the Durable Object's previous version doesn't answer ownClientSupported.
+		return html(ownAppPage(t, form, started.ownClientSupported !== false));
 	}
 	track({ event: 'signin_start', provider: started.provider, app: started.ownClient ? 'own' : undefined, outcome: 'redirected' });
 	const url = await authorizeUrl(env, started.provider, code, started.codeVerifier, started.ownClient);
