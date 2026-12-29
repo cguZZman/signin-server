@@ -24,10 +24,13 @@ function answer(sql: string): Row[] {
 	}
 	if (sql.includes("blob1 IN ('pin', 'signin', 'collect') GROUP BY day")) {
 		return [
-			{ day: '2026-10-14', event: 'pin', outcome: 'created', n: 10 },
-			{ day: '2026-10-14', event: 'signin', outcome: 'completed', app: '', n: 2 },
-			{ day: '2026-10-14', event: 'signin', outcome: 'completed', app: 'own', n: 2 },
-			{ day: '2026-10-13', event: 'signin', outcome: 'expired', app: 'own', n: 1 },
+			{ day: '2026-10-14', event: 'pin', outcome: 'created', provider: 'googledrive', app: '', n: 7 },
+			{ day: '2026-10-14', event: 'pin', outcome: 'created', provider: 'pcloud', app: '', n: 3 },
+			{ day: '2026-10-14', event: 'signin', outcome: 'completed', provider: 'pcloud', app: '', n: 1 },
+			{ day: '2026-10-14', event: 'signin', outcome: 'completed', provider: 'onedrive', app: '', n: 1 },
+			{ day: '2026-10-14', event: 'signin', outcome: 'completed', provider: 'googledrive', app: 'own', n: 2 },
+			{ day: '2026-10-13', event: 'signin', outcome: 'expired', provider: 'googledrive', app: 'own', n: 1 },
+			{ day: '2026-09-01', event: 'pin', outcome: 'created', provider: 'pcloud', app: '', n: 50 },
 		];
 	}
 	if (sql.includes("blob1 = 'refresh' GROUP BY day")) {
@@ -128,7 +131,8 @@ describe('/usage', () => {
 		expect(page, 'refresh failure tile').toContain('25%');
 		expect(page, 'country names are escaped').toContain('&lt;script&gt;');
 		expect(page).not.toContain('<script>"');
-		expect(page.match(/class="hit"/g)?.length, 'one hover target per day and chart').toBe(30 * 4);
+		expect(page.match(/class="hit"/g)?.length, 'one hover target per day and chart').toBe(30 * 5);
+		expect(page, 'pCloud has its own color').toMatch(/class="mark s6"[^>]*\/><\/svg>pCloud/);
 		expect(page, 'own app users tile').toContain('Own Google app users');
 		expect(page, 'history').toContain('History by month');
 		expect(queries.every((q) => q.includes("timestamp >= toDateTime('") && q.endsWith('FORMAT JSON'))).toBe(true);
@@ -195,6 +199,20 @@ describe('report', () => {
 		expect(own?.series.map((s) => [s.name, s.values.at(-2), s.values.at(-1)])).toEqual([['Own Google app', 0, 2]]);
 		expect(report.charts[1]?.series[1]?.values.at(-1), 'also among all sign-ins').toBe(4);
 		expect(report.tiles.find((t) => t.label === 'Own Google app sign-ins')).toMatchObject({ value: '2' });
+	});
+});
+
+describe('sign-ins by provider', () => {
+	it('show pCloud, whose accounts never count as active', async () => {
+		const report = await loadReport(async (sql) => answer(sql), 7, NOW);
+		const chart = report.charts.find((c) => c.title.includes('by provider'));
+		expect(chart?.series.map((s) => [s.name, s.slot, s.values.at(-1)])).toEqual([
+			['Google Drive', 1, 2],
+			['OneDrive', 3, 1],
+			['Dropbox', 4, 0],
+			['pCloud', 6, 1],
+		]);
+		expect(report.tiles.find((t) => t.label === 'pCloud sign-ins')).toMatchObject({ value: '1', detail: expect.stringContaining('of 3 codes created') });
 	});
 });
 

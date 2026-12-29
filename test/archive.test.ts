@@ -88,8 +88,11 @@ describe('archiving Analytics Engine', () => {
 		}
 		archive.saveDay('2026-11-04', { events: [{ event: 'signin', provider: 'googledrive', app: 'own', outcome: 'completed', error: '', source: 'worker', n: 7 }], versions: [], countries: [] }, NOW.getTime());
 		const [november, october] = archive.history();
-		expect(november).toEqual({ month: '2026-11', activePeak: 2, codes: 3, signins: 10, ownAppSignins: 10, refreshOk: 0, refreshFailed: 9 });
+		expect(november).toEqual({ month: '2026-11', activePeak: 2, codes: 3, signins: 10, ownAppSignins: 10, pcloudSignins: 0, refreshOk: 0, refreshFailed: 9 });
 		expect(october).toMatchObject({ month: '2026-10', activePeak: 9, codes: 31, signins: 31, refreshFailed: 93 });
 		expect(archive.history().map((m) => m.month)).toEqual(['2026-11', '2026-10', '2026-09', '2026-08']);
+		const pcloud = (event: string, outcome: string, n: number) => ({ event, provider: 'pcloud', app: '', outcome, error: '', source: 'worker', n });
+		archive.saveDay('2026-11-05', { events: [pcloud('pin', 'created', 9), pcloud('signin', 'completed', 4), pcloud('signin', 'denied', 2)], versions: [], countries: [] }, NOW.getTime());
+		expect(archive.history()[0]).toMatchObject({ month: '2026-11', codes: 12, signins: 14, pcloudSignins: 4 });
 	});
 });

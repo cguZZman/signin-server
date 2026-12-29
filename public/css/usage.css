@@ -1,11 +1,12 @@
 /* The private /usage page (src/dashboard.ts). Builds on app.css (tokens, base). Series colors: the validated
-   categorical order (blue, orange, aqua, yellow, magenta), stepped separately for the light and dark surfaces. */
+   categorical order (blue, orange, aqua, yellow, magenta, violet), stepped separately for the light and dark surfaces. */
 .usage {
 	--series-1: #2a78d6;
 	--series-2: #eb6834;
 	--series-3: #1baf7a;
 	--series-4: #eda100;
 	--series-5: #e87ba4;
+	--series-6: #6a4ce2;
 	--grid: #e8ebf1;
 	--axis: #c3c8d2;
 	--tick: #6b7385;
@@ -17,6 +18,7 @@
 		--series-3: #199e70;
 		--series-4: #c98500;
 		--series-5: #d55181;
+		--series-6: #9887ef;
 		--grid: #222c40;
 		--axis: #34405a;
 		--tick: #8d97ab;
@@ -187,6 +189,7 @@
 .mark.s3 { fill: var(--series-3); }
 .mark.s4 { fill: var(--series-4); }
 .mark.s5 { fill: var(--series-5); }
+.mark.s6 { fill: var(--series-6); }
 .line {
 	fill: none;
 	stroke-width: 2;
@@ -198,6 +201,7 @@
 .line.s3 { stroke: var(--series-3); }
 .line.s4 { stroke: var(--series-4); }
 .line.s5 { stroke: var(--series-5); }
+.line.s6 { stroke: var(--series-6); }
 /* End-dots: series fill with a 2px ring in the surface color. */
 .dot {
 	stroke: var(--surface);
@@ -208,6 +212,7 @@
 .dot.s3 { fill: var(--series-3); }
 .dot.s4 { fill: var(--series-4); }
 .dot.s5 { fill: var(--series-5); }
+.dot.s6 { fill: var(--series-6); }
 .crosshair {
 	stroke: var(--axis);
 	stroke-width: 1;
@@ -267,6 +272,7 @@
 .tooltip-key.s3 { background: var(--series-3); }
 .tooltip-key.s4 { background: var(--series-4); }
 .tooltip-key.s5 { background: var(--series-5); }
+.tooltip-key.s6 { background: var(--series-6); }
 
 /* Tables */
 .table-view {

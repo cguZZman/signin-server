@@ -9,6 +9,8 @@ export type Query = (sql: string) => Promise<Row[]>;
 export interface Series {
 	name: string;
 	values: number[];
+	/** Its color (1 to 6) in public/css/usage.css, when it isn't its position: the same provider keeps its color in every chart. */
+	slot?: number;
 }
 
 export interface DailyChart {
@@ -98,8 +100,8 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 			 WHERE ${since} AND blob1 = 'active_account' GROUP BY day, source, provider, app`,
 		),
 		query(
-			`SELECT ${DAY} AS day, blob1 AS event, blob4 AS outcome, blob3 AS app, ${COUNT} AS n FROM signin_usage
-			 WHERE ${since} AND blob1 IN ('pin', 'signin', 'collect') GROUP BY day, event, outcome, app`,
+			`SELECT ${DAY} AS day, blob1 AS event, blob4 AS outcome, blob2 AS provider, blob3 AS app, ${COUNT} AS n FROM signin_usage
+			 WHERE ${since} AND blob1 IN ('pin', 'signin', 'collect') GROUP BY day, event, outcome, provider, app`,
 		),
 		query(
 			`SELECT ${DAY} AS day, blob4 AS outcome, ${COUNT} AS n FROM signin_usage
@@ -148,6 +150,18 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 	// these accounts never count as active here: sign-ins are all this server sees of them.
 	const OWN_APP = ['Own Google app'];
 	const ownAppSeries = daily(OWN_APP, funnel, (r) => (r.event === 'signin' && r.outcome === 'completed' && r.app === 'own' ? (OWN_APP[0] ?? null) : null));
+	// Colors as in the active accounts chart; pCloud, which can't be there, has its own.
+	const PROVIDERS: Record<string, { name: string; slot: number }> = {
+		googledrive: { name: 'Google Drive', slot: 1 },
+		onedrive: { name: 'OneDrive', slot: 3 },
+		dropbox: { name: 'Dropbox', slot: 4 },
+		pcloud: { name: 'pCloud', slot: 6 },
+	};
+	const providerSeries = daily(
+		Object.values(PROVIDERS).map((p) => p.name),
+		funnel,
+		(r) => (r.event === 'signin' && r.outcome === 'completed' ? (PROVIDERS[String(r.provider)]?.name ?? null) : null),
+	).map((s, i) => ({ ...s, slot: Object.values(PROVIDERS)[i]?.slot }));
 	const REFRESH = ['Succeeded', 'Failed'];
 	const refreshSeries = daily(REFRESH, refreshes, (r) => (r.outcome === 'ok' ? (REFRESH[0] ?? null) : r.outcome === 'failed' ? (REFRESH[1] ?? null) : null));
 
@@ -157,6 +171,8 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 	const codes = sum(signinSeries[0]?.values ?? []);
 	const completed = sum(signinSeries[1]?.values ?? []);
 	const ownApp = sum(ownAppSeries[0]?.values ?? []);
+	const pcloud = sum(providerSeries.find((s) => s.name === 'pCloud')?.values ?? []);
+	const pcloudCodes = sum(funnel.filter((r) => r.provider === 'pcloud' && r.event === 'pin' && r.outcome === 'created' && index.has(String(r.day))).map((r) => Number(r.n)));
 	const refreshOk = sum(refreshSeries[0]?.values ?? []);
 	const refreshFailed = sum(refreshSeries[1]?.values ?? []);
 	const lastDays = `last ${days.length} days`;
@@ -166,6 +182,7 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 		{ label: 'Sign-in completion', value: percent(completed, codes), detail: `completed ÷ codes created, ${lastDays}` },
 		{ label: 'Refresh failures', value: percent(refreshFailed, refreshOk + refreshFailed), detail: `${format(refreshFailed)} of ${format(refreshOk + refreshFailed)}, ${lastDays}` },
 		{ label: 'Own Google app sign-ins', value: format(ownApp), detail: `${lastDays}; they renew with Google directly, so they aren't counted as active` },
+		{ label: 'pCloud sign-ins', value: format(pcloud), detail: `${lastDays}, of ${format(pcloudCodes)} codes created; they never need renewing, so they aren't counted as active` },
 	];
 
 	const n = (row: Row) => Math.round(Number(row.n));
@@ -217,7 +234,8 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 		charts: [
 			{
 				title: 'Active accounts per day',
-				description: 'Accounts that refreshed a token at least once that day. Days with a deploy or restart count some accounts twice.',
+				description:
+					"Accounts that refreshed a token at least once that day. Days with a deploy or restart count some accounts twice. pCloud accounts and those with the user's own Google app never refresh here, so they aren't included.",
 				form: 'stacked',
 				series: activeSeries,
 			},
@@ -226,6 +244,12 @@ export async function loadReport(query: Query, period: number, now = new Date(),
 				description: 'Codes created in Kodi, and sign-ins completed in the browser. Both servers.',
 				form: 'line',
 				series: signinSeries,
+			},
+			{
+				title: 'Sign-ins completed per day, by provider',
+				description: 'Google Drive includes sign-ins with the user\'s own Google app. For pCloud, sign-ins are all this server sees: its tokens don\'t expire.',
+				form: 'stacked',
+				series: providerSeries,
 			},
 			{
 				title: "Sign-ins with the user's own Google app per day",

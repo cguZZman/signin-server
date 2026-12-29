@@ -50,6 +50,8 @@ export interface MonthTotals {
 	codes: number;
 	signins: number;
 	ownAppSignins: number;
+	// Missing only for a minute after the deploy that added it, while the previous Durable Object version answers.
+	pcloudSignins?: number;
 	refreshOk: number;
 	refreshFailed: number;
 }
@@ -153,6 +155,7 @@ export class UsageArchive {
 					SUM(CASE WHEN event = 'pin' AND outcome = 'created' THEN n ELSE 0 END) AS codes,
 					SUM(CASE WHEN event = 'signin' AND outcome = 'completed' THEN n ELSE 0 END) AS signins,
 					SUM(CASE WHEN event = 'signin' AND outcome = 'completed' AND app = 'own' THEN n ELSE 0 END) AS own,
+					SUM(CASE WHEN event = 'signin' AND outcome = 'completed' AND provider = 'pcloud' THEN n ELSE 0 END) AS pcloud,
 					SUM(CASE WHEN event = 'refresh' AND outcome = 'ok' THEN n ELSE 0 END) AS refresh_ok,
 					SUM(CASE WHEN event = 'refresh' AND outcome = 'failed' THEN n ELSE 0 END) AS refresh_failed
 				 FROM daily_events GROUP BY month ORDER BY month DESC`,
@@ -169,6 +172,7 @@ export class UsageArchive {
 			codes: Number(r.codes),
 			signins: Number(r.signins),
 			ownAppSignins: Number(r.own),
+			pcloudSignins: Number(r.pcloud),
 			refreshOk: Number(r.refresh_ok),
 			refreshFailed: Number(r.refresh_failed),
 		}));

@@ -1,8 +1,8 @@
 // The private /usage page: the usage report (src/report.ts) as stat tiles, daily charts (inline SVG, hover layer in
-// public/js/usage.js) and tables. Styles in public/css/usage.css; series colors are classes s1..s5, in a fixed order.
+// public/js/usage.js) and tables. Styles in public/css/usage.css; series colors are classes s1..s6, in a fixed order.
 import type { MonthTotals, OwnAppTotals } from './archive';
 import { escape } from './pages';
-import { type DailyChart, format, PERIODS, type Report, type Table, type Tile } from './report';
+import { type DailyChart, format, PERIODS, type Report, type Series, type Table, type Tile } from './report';
 
 const W = 720;
 const H = 240;
@@ -10,6 +10,9 @@ const M = { top: 14, right: 16, bottom: 30, left: 48 };
 const PLOT_W = W - M.left - M.right;
 const PLOT_H = H - M.top - M.bottom;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The class of a series' color: s1 to s6 in usage.css. usage.js picks it the same way. */
+const color = (s: Series, position: number) => `s${s.slot ?? position + 1}`;
 
 /** What the archive (archive.ts) keeps for good, or why it couldn't be read. */
 export type History = { months: MonthTotals[]; ownApps: OwnAppTotals } | { error: string };
@@ -61,9 +64,9 @@ function historyPanel(history: History): string {
 		description:
 			'error' in history
 				? `The archive could not be read: ${history.error}`
-				: "Kept for good: the finished days are copied from Analytics Engine, which keeps three months. Active accounts: the month's busiest day.",
-		columns: ['Month', 'Active accounts', 'Codes created', 'Sign-ins completed', 'Own Google app sign-ins', 'Refreshes', 'Refresh failures'],
-		rows: months.map((m) => [monthLabel(m.month), m.activePeak, m.codes, m.signins, m.ownAppSignins, m.refreshOk + m.refreshFailed, m.refreshFailed]),
+				: "Kept for good: the finished days are copied from Analytics Engine, which keeps three months. Active accounts: the month's busiest day. Own Google app and pCloud: their part of the sign-ins completed.",
+		columns: ['Month', 'Active accounts', 'Codes created', 'Sign-ins completed', 'Own Google app', 'pCloud', 'Refreshes', 'Refresh failures'],
+		rows: months.map((m) => [monthLabel(m.month), m.activePeak, m.codes, m.signins, m.ownAppSignins, m.pcloudSignins ?? 0, m.refreshOk + m.refreshFailed, m.refreshFailed]),
 	});
 }
 
@@ -122,7 +125,7 @@ function chart(c: DailyChart, days: string[], id: string): string {
 		const width = Math.min(24, Math.max(2, band * 0.62));
 		days.forEach((_, i) => {
 			let base = 0;
-			const segments = c.series.map((s, k) => ({ k, value: s.values[i] ?? 0 })).filter((s) => s.value > 0);
+			const segments = c.series.map((s, k) => ({ color: color(s, k), value: s.values[i] ?? 0 })).filter((s) => s.value > 0);
 			segments.forEach((s, j) => {
 				const top = y(base + s.value);
 				// A 2px surface gap separates a segment from the one below it.
@@ -135,8 +138,8 @@ function chart(c: DailyChart, days: string[], id: string): string {
 				const left = x(i) - width / 2;
 				marks +=
 					j === segments.length - 1
-						? `<path class="mark s${s.k + 1}" d="${roundedTop(left, top, width, height, Math.min(4, width / 2, height))}"/>`
-						: `<rect class="mark s${s.k + 1}" x="${left}" y="${top}" width="${width}" height="${height}"/>`;
+						? `<path class="mark ${s.color}" d="${roundedTop(left, top, width, height, Math.min(4, width / 2, height))}"/>`
+						: `<rect class="mark ${s.color}" x="${left}" y="${top}" width="${width}" height="${height}"/>`;
 			});
 		});
 	} else {
@@ -144,8 +147,8 @@ function chart(c: DailyChart, days: string[], id: string): string {
 			const points = s.values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
 			const lastValue = s.values[n - 1] ?? 0;
 			marks +=
-				`<polyline class="line s${k + 1}" points="${points}"/>` +
-				`<circle class="dot s${k + 1}" cx="${x(n - 1)}" cy="${y(lastValue)}" r="4"/>`;
+				`<polyline class="line ${color(s, k)}" points="${points}"/>` +
+				`<circle class="dot ${color(s, k)}" cx="${x(n - 1)}" cy="${y(lastValue)}" r="4"/>`;
 		});
 	}
 	const hits = days
@@ -155,7 +158,7 @@ function chart(c: DailyChart, days: string[], id: string): string {
 	const legend =
 		c.series.length > 1
 			? `<ul class="legend">${c.series
-					.map((s, k) => `<li><svg class="key" viewBox="0 0 14 14" aria-hidden="true">${c.form === 'line' ? `<line class="line s${k + 1}" x1="1" x2="13" y1="7" y2="7"/>` : `<rect class="mark s${k + 1}" x="1" y="1" width="12" height="12" rx="3"/>`}</svg>${escape(s.name)}</li>`)
+					.map((s, k) => `<li><svg class="key" viewBox="0 0 14 14" aria-hidden="true">${c.form === 'line' ? `<line class="line ${color(s, k)}" x1="1" x2="13" y1="7" y2="7"/>` : `<rect class="mark ${color(s, k)}" x="1" y="1" width="12" height="12" rx="3"/>`}</svg>${escape(s.name)}</li>`)
 					.join('')}</ul>`
 			: '';
 
